@@ -1,0 +1,12 @@
+{
+ "block.solarage.nikitungium_ore": "Никитунгиевая руда",
+ "block.solarage.deepslate_quartz_ore": "Глубинная кварцевая руда",
+ "block.solarage.solar_panel": "Солнечная панель I",
+ "block.solarage.solar_wire": "Солнечный провод",
+ "block.solarage.converter": "Преобразователь I",
+ "block.solarage.accumulator": "Аккумулятор RF",
+ "item.solarage.raw_nikitungium": "Сырой никитунгий",
+ "item.solarage.nikitungium_ingot": "Никитунгиевый слиток",
+ "item.solarage.silicon": "Кремний",
+ "item.solarage.wrench": "Солнечный ключ"
+}

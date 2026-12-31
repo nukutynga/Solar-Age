@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "GGG",
+  "SSS",
+  "IRI"
+ ],
+ "key": {
+  "G": "minecraft:glass",
+  "S": "solarage:silicon",
+  "I": "minecraft:iron_ingot",
+  "R": "minecraft:redstone"
+ },
+ "result": {
+  "id": "solarage:solar_panel",
+  "count": 1
+ }
+}

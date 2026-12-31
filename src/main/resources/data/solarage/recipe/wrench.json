@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "I I",
+  " N ",
+  " I "
+ ],
+ "key": {
+  "I": "minecraft:iron_ingot",
+  "N": "solarage:nikitungium_ingot"
+ },
+ "result": {
+  "id": "solarage:wrench",
+  "count": 1
+ }
+}

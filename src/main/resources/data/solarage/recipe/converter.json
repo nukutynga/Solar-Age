@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "ISI",
+  "NRN",
+  "ISI"
+ ],
+ "key": {
+  "I": "minecraft:iron_ingot",
+  "S": "solarage:silicon",
+  "N": "solarage:nikitungium_ingot",
+  "R": "minecraft:redstone"
+ },
+ "result": {
+  "id": "solarage:converter",
+  "count": 1
+ }
+}

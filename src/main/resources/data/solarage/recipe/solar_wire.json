@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "GGG",
+  "NNN",
+  "GGG"
+ ],
+ "key": {
+  "G": "minecraft:glass",
+  "N": "solarage:nikitungium_ingot"
+ },
+ "result": {
+  "id": "solarage:solar_wire",
+  "count": 8
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "block.solarage.nikitungium_ore": "Nikitungium Ore",
+ "block.solarage.deepslate_quartz_ore": "Deep Quartz Ore",
+ "block.solarage.solar_panel": "Solar Panel I",
+ "block.solarage.solar_wire": "Solar Wire",
+ "block.solarage.converter": "Converter I",
+ "block.solarage.accumulator": "RF Accumulator",
+ "item.solarage.raw_nikitungium": "Raw Nikitungium",
+ "item.solarage.nikitungium_ingot": "Nikitungium Ingot",
+ "item.solarage.silicon": "Silicon",
+ "item.solarage.wrench": "Solar Wrench"
+}

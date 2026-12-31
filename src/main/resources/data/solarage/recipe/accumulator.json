@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "IRI",
+  "RNR",
+  "IRI"
+ ],
+ "key": {
+  "I": "minecraft:iron_ingot",
+  "R": "minecraft:redstone",
+  "N": "solarage:nikitungium_ingot"
+ },
+ "result": {
+  "id": "solarage:accumulator",
+  "count": 1
+ }
+}
