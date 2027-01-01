@@ -8,5 +8,11 @@
  "item.solarage.raw_nikitungium": "Сырой никитунгий",
  "item.solarage.nikitungium_ingot": "Никитунгиевый слиток",
  "item.solarage.silicon": "Кремний",
- "item.solarage.wrench": "Солнечный ключ"
+ "item.solarage.wrench": "Солнечный ключ",
+ "block.solarage.crusher": "Солнечная дробилка",
+ "block.solarage.solar_furnace": "Солнечная печь",
+ "item.solarage.iron_dust": "Железная пыль",
+ "item.solarage.gold_dust": "Золотая пыль",
+ "item.solarage.copper_dust": "Медная пыль",
+ "item.solarage.nikitungium_dust": "Никитунгиевая пыль"
 }

@@ -8,5 +8,11 @@
  "item.solarage.raw_nikitungium": "Raw Nikitungium",
  "item.solarage.nikitungium_ingot": "Nikitungium Ingot",
  "item.solarage.silicon": "Silicon",
- "item.solarage.wrench": "Solar Wrench"
+ "item.solarage.wrench": "Solar Wrench",
+ "block.solarage.crusher": "Solar Crusher",
+ "block.solarage.solar_furnace": "Solar Furnace",
+ "item.solarage.iron_dust": "Iron Dust",
+ "item.solarage.gold_dust": "Gold Dust",
+ "item.solarage.copper_dust": "Copper Dust",
+ "item.solarage.nikitungium_dust": "Nikitungium Dust"
 }
