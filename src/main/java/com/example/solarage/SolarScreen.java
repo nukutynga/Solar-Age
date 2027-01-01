@@ -14,8 +14,8 @@ public class SolarScreen extends AbstractContainerScreen<SolarMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        super.extractBackground(g, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
         int x = leftPos, y = topPos;
         // window and slots, drawn with plain rectangles
         g.fill(x, y, x + imageWidth, y + imageHeight, 0xFF373737);

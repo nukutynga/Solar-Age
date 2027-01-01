@@ -14,3 +14,43 @@ dependencies {
 }
 tasks.withType(JavaCompile).configureEach { options.release = 25 }
 java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+
+// The client registry class moved in 26.4: find it in the game jar and generate the screen registration.
+def generatedDir = layout.buildDirectory.dir('generated/screens')
+def generateScreens = tasks.register('generateScreens') {
+    outputs.dir(generatedDir)
+    outputs.upToDateWhen { false }
+    doLast {
+        def registry = null
+        configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+            if (registry == null) {
+                new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                    def entry = Collections.list(zip.entries()).find { it.name.endsWith('/BuiltInClientRegistries.class') }
+                    if (entry != null) registry = entry.name[0..-7].replace('/', '.')
+                }
+            }
+        }
+        if (registry == null) throw new GradleException('BuiltInClientRegistries was not found in the game jar')
+        println "Screen registry: ${registry}"
+        def file = generatedDir.get().file('com/example/solarage/ScreenRegistration.java').asFile
+        file.parentFile.mkdirs()
+        file.text = '''package com.example.solarage;
+
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.core.WritableRegistry;
+
+final class ScreenRegistration {
+    @SuppressWarnings("unchecked")
+    static void register() {
+        WritableRegistry<MenuScreens.ScreenConstructor<?, ?>> screens =
+                (WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) (Object) REGISTRY.MENU_SCREEN;
+        MenuScreens.register(screens, SolarAge.CRUSHER_MENU, SolarScreen::new);
+        MenuScreens.register(screens, SolarAge.FURNACE_MENU, SolarScreen::new);
+        MenuScreens.register(screens, SolarAge.CONVERTER_MENU, SolarScreen::new);
+        MenuScreens.register(screens, SolarAge.ACCUMULATOR_MENU, SolarScreen::new);
+    }
+}
+'''.replace('REGISTRY', registry)
+    }
+}
+sourceSets.main.java.srcDir(generateScreens)

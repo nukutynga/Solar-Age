@@ -32,13 +32,13 @@ public class SolarMenu extends AbstractContainerMenu {
         this.items = items;
         this.data = data;
         if (hasSlots()) {
-            addSlot(new Slot(items, 0, 44, 35) {
+            addSlot(new Slot(items, 0, 44, 35, Slot.Section.INPUT) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return PrimitiveEntity.result(kind == Kind.CRUSHER, stack.getItem()) != null;
                 }
             });
-            addSlot(new Slot(items, 1, 116, 35) {
+            addSlot(new Slot(items, 1, 116, 35, Slot.Section.RESULT) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;
