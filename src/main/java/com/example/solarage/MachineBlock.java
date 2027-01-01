@@ -2,7 +2,7 @@ package com.example.solarage;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -44,9 +44,8 @@ public class MachineBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                                BlockHitResult hit) {
-        if (player instanceof ServerPlayer server) {
-            if (level.getBlockEntity(pos) instanceof ConverterEntity c) server.sendOverlayMessage(c.describe());
-            if (level.getBlockEntity(pos) instanceof AccumulatorEntity a) server.sendOverlayMessage(a.describe());
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof MenuProvider menu) {
+            player.openMenu(menu);
         }
         return InteractionResult.SUCCESS;
     }

@@ -1,5 +1,12 @@
 package com.example.solarage;
 
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.Container;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,7 +19,27 @@ import team.reborn.energy.api.EnergyStorage;
 import team.reborn.energy.api.EnergyStorageUtil;
 import team.reborn.energy.api.base.SimpleEnergyStorage;
 
-public class AccumulatorEntity extends BlockEntity {
+public class AccumulatorEntity extends BlockEntity implements MenuProvider {
+    private final ContainerData data = new ContainerData() {
+        @Override
+        public int get(int index) {
+            return switch (index) {
+                case 0 -> (int) storage.amount;
+                case 1 -> (int) storage.capacity;
+                default -> 0;
+            };
+        }
+
+        @Override
+        public void set(int index, int value) {
+        }
+
+        @Override
+        public int getCount() {
+            return SolarMenu.DATA;
+        }
+    };
+
     final SimpleEnergyStorage storage = new SimpleEnergyStorage(10_000, 256, 256) {
         @Override
         protected void onFinalCommit() {
@@ -41,8 +68,21 @@ public class AccumulatorEntity extends BlockEntity {
         }
     }
 
-    Component describe() {
-        return Component.literal("Аккумулятор: " + storage.amount + " / " + storage.capacity + " RF");
+    @Override
+    public Component getDisplayName() {
+        return Component.literal("Аккумулятор");
+    }
+
+    @Override
+    public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
+        // no item slots: the container is only used to check the player is still close
+        SimpleContainer reach = new SimpleContainer(0) {
+            @Override
+            public boolean stillValid(Player user) {
+                return Container.stillValidBlockEntity(AccumulatorEntity.this, user);
+            }
+        };
+        return new SolarMenu(SolarAge.ACCUMULATOR_MENU, SolarMenu.Kind.ACCUMULATOR, id, inventory, reach, data);
     }
 
     @Override

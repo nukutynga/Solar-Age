@@ -1,5 +1,12 @@
 package com.example.solarage;
 
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.Container;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,7 +29,29 @@ import team.reborn.energy.api.EnergyStorage;
  * Turns solar energy into RF and passes it on at once. It stores nothing:
  * RF that no neighbour accepts becomes heat, and at 100% the block explodes.
  */
-public class ConverterEntity extends BlockEntity {
+public class ConverterEntity extends BlockEntity implements MenuProvider {
+    private final ContainerData data = new ContainerData() {
+        @Override
+        public int get(int index) {
+            return switch (index) {
+                case 0 -> heat;
+                case 1 -> output;
+                case 2 -> network == null || level == null ? 0 : Math.min(MAX_INPUT, network.share(level));
+                case 3 -> network == null ? 0 : network.panels().size();
+                default -> 0;
+            };
+        }
+
+        @Override
+        public void set(int index, int value) {
+        }
+
+        @Override
+        public int getCount() {
+            return SolarMenu.DATA;
+        }
+    };
+
     private static final int MAX_INPUT = 64;
     private static final int EFFICIENCY = 80;
     private static final int MAX_HEAT = 600; // 30 seconds of overflow
@@ -95,9 +124,21 @@ public class ConverterEntity extends BlockEntity {
         }
     }
 
-    Component describe() {
-        return Component.literal("Преобразователь: " + output + " RF/т, нагрев " + heat * 100 / MAX_HEAT + "%"
-                + (heat > MAX_HEAT * 7 / 10 ? " — СЕЙЧАС ВЗОРВЁТСЯ" : ""));
+    @Override
+    public Component getDisplayName() {
+        return Component.literal("Преобразователь");
+    }
+
+    @Override
+    public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
+        // no item slots: the container is only used to check the player is still close
+        SimpleContainer reach = new SimpleContainer(0) {
+            @Override
+            public boolean stillValid(Player user) {
+                return Container.stillValidBlockEntity(ConverterEntity.this, user);
+            }
+        };
+        return new SolarMenu(SolarAge.CONVERTER_MENU, SolarMenu.Kind.CONVERTER, id, inventory, reach, data);
     }
 
     @Override

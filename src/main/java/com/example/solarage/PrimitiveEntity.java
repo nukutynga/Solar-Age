@@ -1,8 +1,13 @@
 package com.example.solarage;
 
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.Container;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -14,7 +19,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /** A slow machine that runs directly on solar energy. */
-public class PrimitiveEntity extends BlockEntity {
+public class PrimitiveEntity extends BlockEntity implements Container, MenuProvider {
     private static final int MAX_INTAKE = 8; // one panel is enough, more do not speed it up
 
     private final boolean crusher;
@@ -23,6 +28,35 @@ public class PrimitiveEntity extends BlockEntity {
     private int progress;
     private Network network;
     private int age;
+    private int power;
+
+    private final ContainerData data = new ContainerData() {
+        @Override
+        public int get(int index) {
+            return switch (index) {
+                case 0 -> progress;
+                case 1 -> cost();
+                case 2 -> input.isEmpty() ? idlePower() : power;
+                default -> 0;
+            };
+        }
+
+        @Override
+        public void set(int index, int value) {
+        }
+
+        @Override
+        public int getCount() {
+            return SolarMenu.DATA;
+        }
+    };
+
+    /** What the network offers while the machine is empty, so the window can show it. */
+    private int idlePower() {
+        if (level == null) return 0;
+        if (network == null || age++ % 20 == 0) network = Network.scan(level, worldPosition);
+        return Math.min(MAX_INTAKE, network.share(level));
+    }
 
     public PrimitiveEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, boolean crusher) {
         super(type, pos, state);
@@ -34,7 +68,7 @@ public class PrimitiveEntity extends BlockEntity {
         return crusher ? 4800 : 3200;
     }
 
-    private Item result(Item item) {
+    static Item result(boolean crusher, Item item) {
         if (crusher) {
             if (item == Items.RAW_IRON) return SolarAge.IRON_DUST;
             if (item == Items.RAW_GOLD) return SolarAge.GOLD_DUST;
@@ -53,31 +87,70 @@ public class PrimitiveEntity extends BlockEntity {
         return null;
     }
 
-    boolean accepts(ItemStack stack) {
-        return !stack.isEmpty() && result(stack.getItem()) != null
-                && (input.isEmpty() || ItemStack.isSameItemSameComponents(input, stack))
-                && input.getCount() < input.getMaxStackSize();
+    @Override
+    public int getContainerSize() {
+        return 2;
     }
 
-    void load(ItemStack stack) {
-        int moved = Math.min(stack.getCount(), stack.getMaxStackSize() - input.getCount());
-        if (input.isEmpty()) input = stack.copyWithCount(moved);
-        else input.grow(moved);
-        stack.shrink(moved);
+    @Override
+    public boolean isEmpty() {
+        return input.isEmpty() && output.isEmpty();
+    }
+
+    @Override
+    public ItemStack getItem(int slot) {
+        return slot == 0 ? input : output;
+    }
+
+    @Override
+    public ItemStack removeItem(int slot, int amount) {
+        ItemStack taken = getItem(slot).split(amount);
+        setChanged();
+        return taken;
+    }
+
+    @Override
+    public ItemStack removeItemNoUpdate(int slot) {
+        ItemStack taken = getItem(slot);
+        setSlot(slot, ItemStack.EMPTY);
+        return taken;
+    }
+
+    @Override
+    public void setItem(int slot, ItemStack stack) {
+        setSlot(slot, stack);
         setChanged();
     }
 
-    /** Gives the finished items; if there are none, gives the unprocessed ones back. */
-    void collect(ServerPlayer player) {
-        ItemStack taken = !output.isEmpty() ? output : input;
-        if (taken.isEmpty()) return;
-        if (taken == output) output = ItemStack.EMPTY;
-        else {
-            input = ItemStack.EMPTY;
-            progress = 0;
-        }
-        if (!player.getInventory().add(taken)) Block.popResource(level, player.blockPosition(), taken);
-        setChanged();
+    private void setSlot(int slot, ItemStack stack) {
+        if (slot == 0) input = stack;
+        else output = stack;
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return slot == 0 && result(crusher, stack.getItem()) != null;
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return Container.stillValidBlockEntity(this, player);
+    }
+
+    @Override
+    public void clearContent() {
+        input = output = ItemStack.EMPTY;
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.literal(crusher ? "Солнечная дробилка" : "Солнечная печь");
+    }
+
+    @Override
+    public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
+        return new SolarMenu(crusher ? SolarAge.CRUSHER_MENU : SolarAge.FURNACE_MENU,
+                crusher ? SolarMenu.Kind.CRUSHER : SolarMenu.Kind.FURNACE, id, inventory, this, data);
     }
 
     void tick() {
@@ -85,12 +158,14 @@ public class PrimitiveEntity extends BlockEntity {
             progress = 0;
             return;
         }
-        Item made = result(input.getItem());
+        Item made = result(crusher, input.getItem());
+        power = 0;
         // room for two, because crushing can give a bonus
         if (made == null || (!output.isEmpty()
                 && (output.getItem() != made || output.getCount() > output.getMaxStackSize() - 2))) return;
         if (network == null || age++ % 20 == 0) network = Network.scan(level, worldPosition);
-        progress += Math.min(MAX_INTAKE, network.share(level));
+        power = Math.min(MAX_INTAKE, network.share(level));
+        progress += power;
         if (progress < cost()) return;
 
         progress = 0;
@@ -102,12 +177,6 @@ public class PrimitiveEntity extends BlockEntity {
         else output.grow(count);
         input.shrink(1);
         setChanged();
-    }
-
-    Component describe() {
-        String name = crusher ? "Дробилка" : "Солнечная печь";
-        return Component.literal(name + ": загружено " + input.getCount() + ", готово " + output.getCount()
-                + ", прогресс " + progress * 100 / cost() + "%");
     }
 
     /** The contents fall out when the block is removed. */

@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
  "id": "solarage",
- "version": "0.2.0",
+ "version": "0.3.0",
  "name": "Solar Age",
  "authors": [
   "nukutynga"
@@ -10,6 +10,9 @@
  "entrypoints": {
   "main": [
    "com.example.solarage.SolarAge"
+  ],
+  "client": [
+   "com.example.solarage.SolarAgeClient"
   ]
  },
  "depends": {

@@ -10,6 +10,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -43,6 +45,11 @@ public class SolarAge implements ModInitializer {
             BlockBehaviour.Properties.of().strength(2.5f));
     public static final Block SOLAR_FURNACE = block("solar_furnace", p -> new PrimitiveBlock(false, p),
             BlockBehaviour.Properties.of().strength(2.5f));
+
+    public static final MenuType<SolarMenu> CRUSHER_MENU = menu("crusher", SolarMenu.Kind.CRUSHER);
+    public static final MenuType<SolarMenu> FURNACE_MENU = menu("solar_furnace", SolarMenu.Kind.FURNACE);
+    public static final MenuType<SolarMenu> CONVERTER_MENU = menu("converter", SolarMenu.Kind.CONVERTER);
+    public static final MenuType<SolarMenu> ACCUMULATOR_MENU = menu("accumulator", SolarMenu.Kind.ACCUMULATOR);
 
     public static Item RAW_NIKITUNGIUM;
     public static Item NIKITUNGIUM_INGOT;
@@ -84,6 +91,14 @@ public class SolarAge implements ModInitializer {
         }
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
                 .register(output -> ITEMS.forEach(output::accept));
+    }
+
+    private static MenuType<SolarMenu> menu(String name, SolarMenu.Kind kind) {
+        @SuppressWarnings("unchecked")
+        MenuType<SolarMenu>[] type = new MenuType[1];
+        type[0] = new MenuType<>((containerId, inventory) -> new SolarMenu(type[0], kind, containerId, inventory),
+                FeatureFlagSet.of());
+        return Registry.register(BuiltInRegistries.MENU, id(name), type[0]);
     }
 
     static Identifier id(String path) {
