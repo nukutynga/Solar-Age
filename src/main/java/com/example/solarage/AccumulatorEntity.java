@@ -13,7 +13,7 @@ import team.reborn.energy.api.EnergyStorageUtil;
 import team.reborn.energy.api.base.SimpleEnergyStorage;
 
 public class AccumulatorEntity extends BlockEntity {
-    final SimpleEnergyStorage storage = new SimpleEnergyStorage(100_000, 256, 256) {
+    final SimpleEnergyStorage storage = new SimpleEnergyStorage(10_000, 256, 256) {
         @Override
         protected void onFinalCommit() {
             setChanged();
@@ -54,6 +54,6 @@ public class AccumulatorEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        storage.amount = input.getLongOr("energy", 0);
+        storage.amount = Math.min(storage.capacity, input.getLongOr("energy", 0));
     }
 }

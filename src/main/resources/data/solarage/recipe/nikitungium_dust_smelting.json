@@ -1,0 +1,9 @@
+{
+ "type": "minecraft:smelting",
+ "ingredient": "solarage:nikitungium_dust",
+ "result": {
+  "id": "solarage:nikitungium_ingot"
+ },
+ "experience": 0.5,
+ "cookingtime": 200
+}

@@ -55,7 +55,6 @@ public class MachineBlock extends Block implements EntityBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         long energy = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getLongOr("energy", 0);
-        if (level.getBlockEntity(pos) instanceof AccumulatorEntity a) a.storage.amount = energy;
-        if (level.getBlockEntity(pos) instanceof ConverterEntity c) c.storage.amount = energy;
+        if (level.getBlockEntity(pos) instanceof AccumulatorEntity a) a.storage.amount = Math.min(a.storage.capacity, energy);
     }
 }

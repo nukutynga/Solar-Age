@@ -36,7 +36,7 @@ public class WireBlock extends Block {
     }
 
     private static boolean connects(BlockState other) {
-        return Network.conducts(other) || other.getBlock() == SolarAge.CONVERTER;
+        return other.getBlock() == SolarAge.WIRE || other.getBlock() == SolarAge.PANEL || Network.isConsumer(other);
     }
 
     @Override

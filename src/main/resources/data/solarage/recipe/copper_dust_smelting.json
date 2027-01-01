@@ -1,0 +1,9 @@
+{
+ "type": "minecraft:smelting",
+ "ingredient": "solarage:copper_dust",
+ "result": {
+  "id": "minecraft:copper_ingot"
+ },
+ "experience": 0.5,
+ "cookingtime": 200
+}

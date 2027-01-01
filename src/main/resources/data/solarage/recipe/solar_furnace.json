@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "GGG",
+  "SFS",
+  "CCC"
+ ],
+ "key": {
+  "G": "minecraft:glass",
+  "F": "minecraft:furnace",
+  "S": "solarage:silicon",
+  "C": "minecraft:cobblestone"
+ },
+ "result": {
+  "id": "solarage:solar_furnace",
+  "count": 1
+ }
+}

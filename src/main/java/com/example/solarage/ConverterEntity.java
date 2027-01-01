@@ -3,29 +3,31 @@ package com.example.solarage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import team.reborn.energy.api.EnergyStorage;
-import team.reborn.energy.api.EnergyStorageUtil;
-import team.reborn.energy.api.base.SimpleEnergyStorage;
 
-/** Solar energy in, RF out. A tiny buffer: if RF has nowhere to go, it heats up. */
+/**
+ * Turns solar energy into RF and passes it on at once. It stores nothing:
+ * RF that no neighbour accepts becomes heat, and at 100% the block explodes.
+ */
 public class ConverterEntity extends BlockEntity {
     private static final int MAX_INPUT = 64;
     private static final int EFFICIENCY = 80;
     private static final int MAX_HEAT = 600; // 30 seconds of overflow
 
-    final SimpleEnergyStorage storage = new SimpleEnergyStorage(1000, 0, 1000) {
-        @Override
-        protected void onFinalCommit() {
-            setChanged();
-        }
-    };
     private int heat;
-    private boolean shutDown;
     private int output;
     private Network network;
     private int age;
@@ -35,58 +37,78 @@ public class ConverterEntity extends BlockEntity {
     }
 
     void tick() {
-        if (level == null) return;
+        if (!(level instanceof ServerLevel world)) return;
         if (network == null || age++ % 20 == 0) network = Network.scan(level, worldPosition);
-        push();
 
-        // converters on one network share the energy
-        int input = shutDown ? 0 : Math.min(MAX_INPUT, network.production(level) / Math.max(1, network.converters()));
+        int input = Math.min(MAX_INPUT, network.share(level));
         int made = input * EFFICIENCY / 100;
+        // efficiency drops above half heat, down to 50%
         if (heat > MAX_HEAT / 2) made = made * (MAX_HEAT * 3 / 2 - heat) / MAX_HEAT;
-        int accepted = (int) Math.min(made, storage.capacity - storage.amount);
-        storage.amount += accepted;
-        output = accepted;
-        push();
+        output = send(made);
 
-        if (made > accepted) heat = Math.min(MAX_HEAT, heat + 1);
+        if (made > output) heat++;
         else heat = Math.max(0, heat - 2);
-        if (heat >= MAX_HEAT) shutDown = true;
-        else if (heat <= MAX_HEAT * 3 / 10) shutDown = false;
+
+        if (heat >= MAX_HEAT) {
+            explode(world);
+            return;
+        }
+        if (heat > MAX_HEAT * 7 / 10 && age % 10 == 0) {
+            world.sendParticles(ParticleTypes.SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.1,
+                    worldPosition.getZ() + 0.5, 6, 0.2, 0.1, 0.2, 0.01);
+            world.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6f, 1.6f);
+        }
         setChanged();
     }
 
-    private void push() {
+    /** Offers the RF to the neighbours and returns how much they took. */
+    private int send(int amount) {
+        int left = amount;
         for (Direction d : Direction.values()) {
-            if (storage.amount <= 0) return;
+            if (left <= 0) break;
             BlockPos next = worldPosition.relative(d);
-            if (level.getBlockState(next).getBlock() == SolarAge.CONVERTER) continue;
             EnergyStorage target = EnergyStorage.SIDED.find(level, next, d.getOpposite());
-            if (target == null) continue;
+            if (target == null || !target.supportsInsertion()) continue;
             try (Transaction transaction = Transaction.openOuter()) {
-                EnergyStorageUtil.move(storage, target, 1000, transaction);
+                left -= (int) target.insert(left, transaction);
                 transaction.commit();
             }
+        }
+        return amount - left;
+    }
+
+    /** Hurts whoever is near (6 hearts without armor) but leaves the other blocks alone. */
+    private void explode(ServerLevel world) {
+        double x = worldPosition.getX() + 0.5, y = worldPosition.getY() + 0.5, z = worldPosition.getZ() + 0.5;
+        world.removeBlock(worldPosition, false);
+        world.sendParticles(ParticleTypes.EXPLOSION_EMITTER, x, y, z, 1, 0, 0, 0, 0);
+        world.playSound(null, x, y, z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 4f, 1f);
+        // the game scales explosion damage to players with difficulty, so it is compensated here
+        Difficulty difficulty = world.getDifficulty();
+        for (LivingEntity victim : world.getEntitiesOfClass(LivingEntity.class, new AABB(worldPosition).inflate(3))) {
+            float damage = 12;
+            if (victim instanceof ServerPlayer) {
+                if (difficulty == Difficulty.EASY) damage = 22;
+                else if (difficulty == Difficulty.HARD) damage = 8;
+            }
+            victim.hurtServer(world, world.damageSources().explosion(null, null), damage);
         }
     }
 
     Component describe() {
-        return Component.literal("Преобразователь: " + output + " RF/т, буфер " + storage.amount + "/1000, нагрев "
-                + heat * 100 / MAX_HEAT + "%" + (shutDown ? " — ОСТАНОВЛЕН, остывает" : ""));
+        return Component.literal("Преобразователь: " + output + " RF/т, нагрев " + heat * 100 / MAX_HEAT + "%"
+                + (heat > MAX_HEAT * 7 / 10 ? " — СЕЙЧАС ВЗОРВЁТСЯ" : ""));
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        output.putLong("energy", storage.amount);
         output.putInt("heat", heat);
-        output.putBoolean("shutdown", shutDown);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        storage.amount = input.getLongOr("energy", 0);
         heat = input.getIntOr("heat", 0);
-        shutDown = input.getBooleanOr("shutdown", false);
     }
 }

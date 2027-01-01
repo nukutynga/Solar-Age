@@ -39,13 +39,30 @@ public class SolarAge implements ModInitializer {
     public static final Block ACCUMULATOR = block("accumulator", p -> new MachineBlock(false, p),
             BlockBehaviour.Properties.of().strength(2.5f));
 
+    public static final Block CRUSHER = block("crusher", p -> new PrimitiveBlock(true, p),
+            BlockBehaviour.Properties.of().strength(2.5f));
+    public static final Block SOLAR_FURNACE = block("solar_furnace", p -> new PrimitiveBlock(false, p),
+            BlockBehaviour.Properties.of().strength(2.5f));
+
+    public static Item RAW_NIKITUNGIUM;
+    public static Item NIKITUNGIUM_INGOT;
+    public static Item IRON_DUST;
+    public static Item GOLD_DUST;
+    public static Item COPPER_DUST;
+    public static Item NIKITUNGIUM_DUST;
+    public static BlockEntityType<PrimitiveEntity> CRUSHER_ENTITY;
+    public static BlockEntityType<PrimitiveEntity> FURNACE_ENTITY;
     public static BlockEntityType<ConverterEntity> CONVERTER_ENTITY;
     public static BlockEntityType<AccumulatorEntity> ACCUMULATOR_ENTITY;
 
     @Override
     public void onInitialize() {
-        item("raw_nikitungium", Item::new);
-        item("nikitungium_ingot", Item::new);
+        RAW_NIKITUNGIUM = item("raw_nikitungium", Item::new);
+        NIKITUNGIUM_INGOT = item("nikitungium_ingot", Item::new);
+        IRON_DUST = item("iron_dust", Item::new);
+        GOLD_DUST = item("gold_dust", Item::new);
+        COPPER_DUST = item("copper_dust", Item::new);
+        NIKITUNGIUM_DUST = item("nikitungium_dust", Item::new);
         item("silicon", Item::new);
         item("wrench", p -> new WrenchItem(p.stacksTo(1)));
 
@@ -53,7 +70,12 @@ public class SolarAge implements ModInitializer {
                 FabricBlockEntityTypeBuilder.create(ConverterEntity::new, CONVERTER).build());
         ACCUMULATOR_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("accumulator"),
                 FabricBlockEntityTypeBuilder.create(AccumulatorEntity::new, ACCUMULATOR).build());
-        EnergyStorage.SIDED.registerForBlockEntity((be, side) -> be.storage, CONVERTER_ENTITY);
+        CRUSHER_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("crusher"),
+                FabricBlockEntityTypeBuilder.<PrimitiveEntity>create(
+                        (pos, state) -> new PrimitiveEntity(CRUSHER_ENTITY, pos, state, true), CRUSHER).build());
+        FURNACE_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("solar_furnace"),
+                FabricBlockEntityTypeBuilder.<PrimitiveEntity>create(
+                        (pos, state) -> new PrimitiveEntity(FURNACE_ENTITY, pos, state, false), SOLAR_FURNACE).build());
         EnergyStorage.SIDED.registerForBlockEntity((be, side) -> be.storage, ACCUMULATOR_ENTITY);
 
         for (String vein : new String[]{"nikitungium", "quartz"}) {
@@ -76,8 +98,10 @@ public class SolarAge implements ModInitializer {
         return block;
     }
 
-    private static void item(String name, Function<Item.Properties, Item> factory) {
+    private static Item item(String name, Function<Item.Properties, Item> factory) {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id(name));
-        ITEMS.add(Registry.register(BuiltInRegistries.ITEM, key, factory.apply(new Item.Properties().setId(key))));
+        Item item = Registry.register(BuiltInRegistries.ITEM, key, factory.apply(new Item.Properties().setId(key)));
+        ITEMS.add(item);
+        return item;
     }
 }

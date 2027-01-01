@@ -24,7 +24,8 @@ public class WrenchItem extends Item {
         BlockPos pos = context.getClickedPos();
         Player player = context.getPlayer();
         Block block = level.getBlockState(pos).getBlock();
-        boolean part = block == SolarAge.PANEL || block == SolarAge.WIRE;
+        boolean part = block == SolarAge.PANEL || block == SolarAge.WIRE
+                || block == SolarAge.CRUSHER || block == SolarAge.SOLAR_FURNACE;
         boolean machine = block == SolarAge.CONVERTER || block == SolarAge.ACCUMULATOR;
         if (player == null || !player.mayBuild() || !(part || machine)) return InteractionResult.PASS;
         if (!(player instanceof ServerPlayer server)) return InteractionResult.SUCCESS;
@@ -36,7 +37,6 @@ public class WrenchItem extends Item {
         ItemStack drop = new ItemStack(block);
         long energy = 0;
         if (level.getBlockEntity(pos) instanceof AccumulatorEntity a) energy = a.storage.amount;
-        if (level.getBlockEntity(pos) instanceof ConverterEntity c) energy = c.storage.amount;
         if (energy > 0) {
             long stored = energy;
             CustomData.update(DataComponents.CUSTOM_DATA, drop, tag -> tag.putLong("energy", stored));
