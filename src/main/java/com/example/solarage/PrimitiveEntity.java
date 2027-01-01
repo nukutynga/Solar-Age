@@ -76,7 +76,7 @@ public class PrimitiveEntity extends BlockEntity {
             input = ItemStack.EMPTY;
             progress = 0;
         }
-        if (!player.getInventory().add(taken)) player.drop(taken, false);
+        if (!player.getInventory().add(taken)) Block.popResource(level, player.blockPosition(), taken);
         setChanged();
     }
 
