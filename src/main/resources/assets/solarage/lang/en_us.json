@@ -14,5 +14,6 @@
  "item.solarage.iron_dust": "Iron Dust",
  "item.solarage.gold_dust": "Gold Dust",
  "item.solarage.copper_dust": "Copper Dust",
- "item.solarage.nikitungium_dust": "Nikitungium Dust"
+ "item.solarage.nikitungium_dust": "Nikitungium Dust",
+ "block.solarage.rf_wire": "RF Wire"
 }

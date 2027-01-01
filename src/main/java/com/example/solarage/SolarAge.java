@@ -36,6 +36,8 @@ public class SolarAge implements ModInitializer {
             BlockBehaviour.Properties.of().strength(1.5f).noOcclusion());
     public static final Block WIRE = block("solar_wire", WireBlock::new,
             BlockBehaviour.Properties.of().strength(0.8f).noOcclusion());
+    public static final Block RF_WIRE = block("rf_wire", RfWireBlock::new,
+            BlockBehaviour.Properties.of().strength(0.8f).noOcclusion());
     public static final Block CONVERTER = block("converter", p -> new MachineBlock(true, p),
             BlockBehaviour.Properties.of().strength(2.5f));
     public static final Block ACCUMULATOR = block("accumulator", p -> new MachineBlock(false, p),

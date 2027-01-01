@@ -24,14 +24,14 @@ public class WrenchItem extends Item {
         BlockPos pos = context.getClickedPos();
         Player player = context.getPlayer();
         Block block = level.getBlockState(pos).getBlock();
-        boolean part = block == SolarAge.PANEL || block == SolarAge.WIRE
+        boolean part = block == SolarAge.PANEL || block == SolarAge.WIRE || block == SolarAge.RF_WIRE
                 || block == SolarAge.CRUSHER || block == SolarAge.SOLAR_FURNACE;
         boolean machine = block == SolarAge.CONVERTER || block == SolarAge.ACCUMULATOR;
         if (player == null || !player.mayBuild() || !(part || machine)) return InteractionResult.PASS;
         if (!(player instanceof ServerPlayer server)) return InteractionResult.SUCCESS;
 
         if (!player.isShiftKeyDown()) {
-            if (part) server.sendOverlayMessage(Network.scan(level, pos).describe(level));
+            if (part && block != SolarAge.RF_WIRE) server.sendOverlayMessage(Network.scan(level, pos).describe(level));
             return InteractionResult.SUCCESS;
         }
         ItemStack drop = new ItemStack(block);

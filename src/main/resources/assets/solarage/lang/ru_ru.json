@@ -14,5 +14,6 @@
  "item.solarage.iron_dust": "Железная пыль",
  "item.solarage.gold_dust": "Золотая пыль",
  "item.solarage.copper_dust": "Медная пыль",
- "item.solarage.nikitungium_dust": "Никитунгиевая пыль"
+ "item.solarage.nikitungium_dust": "Никитунгиевая пыль",
+ "block.solarage.rf_wire": "RF-провод"
 }
